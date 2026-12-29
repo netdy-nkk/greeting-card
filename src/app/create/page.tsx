@@ -5,7 +5,7 @@ import { CardCreatorStudio } from "@/components/card-creator/CardCreatorStudio";
 import { getDatabase } from "@/lib/database";
 
 export const metadata: Metadata = {
-  title: "Create Your Card — LuminaCard Studio",
+  title: "Create Your Card — WishCard",
   description:
     "Customize colors, typography, stickers, personal photos, music, and animations to create a shareable digital greeting card.",
 };

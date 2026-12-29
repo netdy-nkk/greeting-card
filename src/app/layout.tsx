@@ -57,7 +57,7 @@ const fredoka = Fredoka({
 });
 
 export const metadata: Metadata = {
-  title: "LuminaCard — Send a Little Happiness",
+  title: "WishCard — Send a Little Happiness",
   description:
     "Create and share personalized, animated digital greeting cards in Thai and English.",
 };

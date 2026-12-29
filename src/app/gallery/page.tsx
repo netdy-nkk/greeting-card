@@ -5,7 +5,7 @@ import { GalleryClient } from "@/components/gallery/GalleryClient";
 import { getDatabase } from "@/lib/database";
 
 export const metadata: Metadata = {
-  title: "Card Gallery — LuminaCard",
+  title: "Card Gallery — WishCard",
   description:
     "Browse handcrafted animated greeting card templates for birthdays, anniversaries, thank you notes, and celebrations.",
 };

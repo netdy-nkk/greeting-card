@@ -2,7 +2,7 @@ import { toPng } from "html-to-image";
 
 export async function exportCardAsPng(
   element: HTMLElement,
-  filename = "lumina-greeting-card.png"
+  filename = "wishcard-greeting-card.png"
 ): Promise<void> {
   // Ensure web fonts are loaded before rasterizing
   if (typeof document !== "undefined" && "fonts" in document) {

@@ -26,7 +26,7 @@ export function Navbar() {
             <Sparkles className="h-4 w-4" />
           </span>
           <span className="font-serif text-base font-bold tracking-tight text-[#271f2e] sm:text-lg">
-            LuminaCard
+            WishCard
           </span>
         </Link>
 

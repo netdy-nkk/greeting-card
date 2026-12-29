@@ -16,18 +16,18 @@ export async function generateMetadata({
 }: CardViewerPageProps): Promise<Metadata> {
   const { slug } = await params;
   if (!isValidSlug(slug)) {
-    return { title: "Card Not Found — LuminaCard" };
+    return { title: "Card Not Found — WishCard" };
   }
 
   const db = getDatabase();
   const card = await db.getCardBySlug(slug);
 
   if (!card) {
-    return { title: "Card Not Found — LuminaCard" };
+    return { title: "Card Not Found — WishCard" };
   }
 
   return {
-    title: `A Special Message for ${card.recipient_name} — LuminaCard`,
+    title: `A Special Message for ${card.recipient_name} — WishCard`,
     description: `${card.sender_name} sent you an animated digital greeting card: "${card.title}"`,
     openGraph: {
       title: `You Have a Special Message, ${card.recipient_name}!`,

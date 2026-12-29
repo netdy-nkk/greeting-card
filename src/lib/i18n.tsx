@@ -1,5 +1,6 @@
 "use client";
 
+import type { TemplateCategory } from "@/types/template";
 import {
   createContext,
   useContext,
@@ -7,11 +8,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { TemplateCategory } from "@/types/template";
 
 export type Locale = "th" | "en";
 
-const STORAGE_KEY = "luminacard-locale";
+const STORAGE_KEY = "wishcard-locale";
 
 const DICTIONARY = {
   th: {
@@ -34,7 +34,7 @@ const DICTIONARY = {
     step1: "เลือกแบบ",
     step2: "เขียนข้อความ",
     step3: "ส่งลิงก์เลย",
-    footerNote: "สร้างด้วยใจ เพื่อทุกช่วงเวลาพิเศษ",
+    footerNote: "Created by netdypenkai",
     // Gallery
     galleryTitle: "เลือกแบบการ์ดที่ชอบ",
     allCategories: "ทั้งหมด",
@@ -172,7 +172,7 @@ const DICTIONARY = {
     step1: "Pick a Style",
     step2: "Write a Note",
     step3: "Share Link",
-    footerNote: "Made with love for joyful moments",
+    footerNote: "Created by netdypenkai",
     // Gallery
     galleryTitle: "Pick a Card Template",
     allCategories: "All",

@@ -28,8 +28,8 @@ export interface CardDatabaseAdapter {
 
 // Persist mock data across hot reloads in dev mode
 const globalForMockDb = globalThis as unknown as {
-  __luminaMockCards?: Map<string, GreetingCard>;
-  __luminaMockAnalytics?: AnalyticsEvent[];
+  __wishCardMockCards?: Map<string, GreetingCard>;
+  __wishCardMockAnalytics?: AnalyticsEvent[];
 };
 
 function seedMockCards(): Map<string, GreetingCard> {
@@ -121,17 +121,17 @@ function seedMockCards(): Map<string, GreetingCard> {
 }
 
 function getMockCardsStore(): Map<string, GreetingCard> {
-  if (!globalForMockDb.__luminaMockCards) {
-    globalForMockDb.__luminaMockCards = seedMockCards();
+  if (!globalForMockDb.__wishCardMockCards) {
+    globalForMockDb.__wishCardMockCards = seedMockCards();
   }
-  return globalForMockDb.__luminaMockCards;
+  return globalForMockDb.__wishCardMockCards;
 }
 
 function getMockAnalyticsStore(): AnalyticsEvent[] {
-  if (!globalForMockDb.__luminaMockAnalytics) {
-    globalForMockDb.__luminaMockAnalytics = [];
+  if (!globalForMockDb.__wishCardMockAnalytics) {
+    globalForMockDb.__wishCardMockAnalytics = [];
   }
-  return globalForMockDb.__luminaMockAnalytics;
+  return globalForMockDb.__wishCardMockAnalytics;
 }
 
 const mockAdapter: CardDatabaseAdapter = {
