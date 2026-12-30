@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
   Cormorant_Garamond,
@@ -9,6 +10,7 @@ import {
   Prompt,
 } from "next/font/google";
 import { LanguageProvider } from "@/lib/i18n";
+import { TopProgressBar } from "@/components/layout/TopProgressBar";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -57,7 +59,7 @@ const fredoka = Fredoka({
 });
 
 export const metadata: Metadata = {
-  title: "WishCard — Send a Little Happiness",
+  title: "WishCard ✨ Send a Little Happiness",
   description:
     "Create and share personalized, animated digital greeting cards in Thai and English.",
 };
@@ -73,7 +75,12 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${promptThai.variable} ${maliThai.variable} ${playfairDisplay.variable} ${dancingScript.variable} ${cormorantGaramond.variable} ${fredoka.variable}`}
     >
       <body className="dreamy-canvas antialiased selection:bg-rose-200/80 selection:text-rose-950">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <Suspense fallback={null}>
+            <TopProgressBar />
+          </Suspense>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

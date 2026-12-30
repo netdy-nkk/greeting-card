@@ -296,7 +296,15 @@ export async function sheetsLogAnalytics(event: AnalyticsEvent): Promise<void> {
   });
 }
 
+let templatesCache: { data: CardTemplate[] | null; expiresAt: number } | null =
+  null;
+const TEMPLATES_CACHE_TTL_MS = 300_000; // 5 minutes
+
 export async function sheetsListTemplates(): Promise<CardTemplate[] | null> {
+  if (templatesCache && templatesCache.expiresAt > Date.now()) {
+    return templatesCache.data;
+  }
+
   const sheets = getSheetsClient();
   const spreadsheetId = getSpreadsheetId();
 
@@ -306,7 +314,13 @@ export async function sheetsListTemplates(): Promise<CardTemplate[] | null> {
   });
 
   const rows = response.data.values ?? [];
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    templatesCache = {
+      data: null,
+      expiresAt: Date.now() + TEMPLATES_CACHE_TTL_MS,
+    };
+    return null;
+  }
 
   const parsed: CardTemplate[] = [];
   for (const row of rows) {
@@ -329,5 +343,10 @@ export async function sheetsListTemplates(): Promise<CardTemplate[] | null> {
     });
   }
 
-  return parsed.length > 0 ? parsed : null;
+  const result = parsed.length > 0 ? parsed : null;
+  templatesCache = {
+    data: result,
+    expiresAt: Date.now() + TEMPLATES_CACHE_TTL_MS,
+  };
+  return result;
 }
