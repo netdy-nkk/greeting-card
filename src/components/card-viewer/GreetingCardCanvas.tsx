@@ -13,6 +13,7 @@ import {
   CardAmbientEffects,
   TypewriterText,
 } from "@/components/animations/CardAmbientEffects";
+import { ScratchRevealOverlay } from "@/components/animations/ScratchRevealOverlay";
 import { useLanguage } from "@/lib/i18n";
 
 interface GreetingCardCanvasProps {
@@ -192,23 +193,45 @@ export const GreetingCardCanvas = forwardRef<
             style={{ backgroundColor: bg.accentColor }}
           />
 
-          <motion.p
-            initial={
-              animateReveal && anim.fadeInText ? { opacity: 0, y: 12 } : false
-            }
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.22 }}
-            className={`whitespace-pre-line leading-relaxed opacity-92 ${
-              compact
-                ? "line-clamp-3 text-xs sm:text-sm"
-                : "mx-auto max-w-md text-base sm:text-lg"
-            }`}
-          >
-            <TypewriterText
-              text={card.message}
-              enabled={animateReveal && anim.typewriterText && !compact}
-            />
-          </motion.p>
+          <div className="relative mx-auto w-full max-w-md py-3 px-3">
+            <motion.p
+              initial={
+                animateReveal && anim.fadeInText ? { opacity: 0, y: 12 } : false
+              }
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.22 }}
+              className={`whitespace-pre-line leading-relaxed opacity-92 ${
+                compact
+                  ? "line-clamp-3 text-xs sm:text-sm"
+                  : "min-h-[84px] text-base sm:text-lg"
+              }`}
+            >
+              <TypewriterText
+                text={card.message}
+                enabled={
+                  animateReveal &&
+                  anim.typewriterText &&
+                  !anim.scratchToReveal &&
+                  !compact
+                }
+              />
+            </motion.p>
+
+            {/* Full interactive metallic scratch foil on the opened recipient card */}
+            {anim.scratchToReveal && animateReveal && !compact && (
+              <ScratchRevealOverlay accentColor={bg.accentColor} />
+            )}
+
+            {/* Subtle preview badge in the Card Studio so creator can still read while editing */}
+            {anim.scratchToReveal && !animateReveal && !compact && (
+              <div
+                data-export-ignore="true"
+                className="mt-2 inline-flex items-center gap-1 rounded-full border border-rose-300/60 bg-white/75 px-3 py-1 text-[11px] font-semibold text-rose-600 shadow-xs backdrop-blur-xs"
+              >
+                <span>{t.scratchBadge}</span>
+              </div>
+            )}
+          </div>
 
           {bg.additionalMessage && !compact && (
             <p className="mt-1 text-sm italic opacity-80">

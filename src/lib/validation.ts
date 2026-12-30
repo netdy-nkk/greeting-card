@@ -28,6 +28,7 @@ const animationSettingsSchema = z.object({
   fadeInText: z.boolean().default(true),
   typewriterText: z.boolean().default(false),
   parallaxBackground: z.boolean().default(false),
+  scratchToReveal: z.boolean().optional().default(false),
   openingEffect: z
     .enum([
       "envelope-classic",

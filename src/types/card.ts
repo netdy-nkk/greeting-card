@@ -56,6 +56,7 @@ export interface CardAnimationSettings {
   fadeInText: boolean;
   typewriterText: boolean;
   parallaxBackground: boolean;
+  scratchToReveal?: boolean;
   openingEffect: OpeningEffect;
 }
 

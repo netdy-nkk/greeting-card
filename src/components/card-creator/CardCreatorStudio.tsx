@@ -715,6 +715,7 @@ export function CardCreatorStudio({
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(
                       [
+                        { key: "scratchToReveal", label: t.effectScratch },
                         { key: "floatingElements", label: t.effectFloat },
                         { key: "sparkleEffects", label: t.effectSparkle },
                         { key: "fallingPetals", label: t.effectPetals },

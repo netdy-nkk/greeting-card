@@ -166,10 +166,18 @@ const mockAdapter: CardDatabaseAdapter = {
   },
 };
 
+function getDemoCardBySlug(slug: string): GreetingCard | null {
+  return getMockCardsStore().get(slug) ?? null;
+}
+
 const googleSheetsAdapter: CardDatabaseAdapter = {
   mode: "google-sheets",
   createCard: sheetsCreateCard,
-  getCardBySlug: sheetsGetCardBySlug,
+  async getCardBySlug(slug) {
+    const remote = await sheetsGetCardBySlug(slug);
+    if (remote) return remote;
+    return getDemoCardBySlug(slug);
+  },
   listRecentCards: sheetsListRecentCards,
   incrementCardViews: sheetsIncrementCardViews,
   logAnalytics: sheetsLogAnalytics,
