@@ -44,6 +44,18 @@ export const GreetingCardCanvas = forwardRef<
   const anim = card.animation_settings;
 
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [foilReady, setFoilReady] = useState(false);
+
+  const isScratchMain =
+    Boolean(anim.scratchToReveal) &&
+    anim.scratchTarget !== "secret" &&
+    animateReveal &&
+    !compact;
+  const isScratchSecret =
+    Boolean(anim.scratchToReveal) &&
+    anim.scratchTarget === "secret" &&
+    animateReveal &&
+    !compact;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!interactive || !anim.parallaxBackground || compact) return;
@@ -193,13 +205,15 @@ export const GreetingCardCanvas = forwardRef<
             style={{ backgroundColor: bg.accentColor }}
           />
 
-          <div className="relative mx-auto w-full max-w-md py-3 px-3">
+          <div className="relative mx-auto w-full max-w-md rounded-2xl px-4 py-4">
             <motion.p
               initial={
-                animateReveal && anim.fadeInText ? { opacity: 0, y: 12 } : false
+                animateReveal && anim.fadeInText && !isScratchMain
+                  ? { opacity: 0, y: 12 }
+                  : false
               }
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.22 }}
+              animate={{ opacity: isScratchMain && !foilReady ? 0 : 1, y: 0 }}
+              transition={{ duration: isScratchMain ? 0 : 0.65, delay: isScratchMain ? 0 : 0.22 }}
               className={`whitespace-pre-line leading-relaxed opacity-92 ${
                 compact
                   ? "line-clamp-3 text-xs sm:text-sm"
@@ -211,32 +225,58 @@ export const GreetingCardCanvas = forwardRef<
                 enabled={
                   animateReveal &&
                   anim.typewriterText &&
-                  !anim.scratchToReveal &&
+                  !isScratchMain &&
                   !compact
                 }
               />
             </motion.p>
 
-            {/* Full interactive metallic scratch foil on the opened recipient card */}
-            {anim.scratchToReveal && animateReveal && !compact && (
-              <ScratchRevealOverlay accentColor={bg.accentColor} />
+            {/* Full interactive metallic scratch foil on main message */}
+            {isScratchMain && (
+              <ScratchRevealOverlay
+                accentColor={bg.accentColor}
+                onFoilReady={() => setFoilReady(true)}
+              />
             )}
 
-            {/* Subtle preview badge in the Card Studio so creator can still read while editing */}
-            {anim.scratchToReveal && !animateReveal && !compact && (
-              <div
-                data-export-ignore="true"
-                className="mt-2 inline-flex items-center gap-1 rounded-full border border-rose-300/60 bg-white/75 px-3 py-1 text-[11px] font-semibold text-rose-600 shadow-xs backdrop-blur-xs"
-              >
-                <span>{t.scratchBadge}</span>
-              </div>
-            )}
+            {/* Preview badge in Studio when scratching main message */}
+            {anim.scratchToReveal &&
+              anim.scratchTarget !== "secret" &&
+              !animateReveal &&
+              !compact && (
+                <div
+                  data-export-ignore="true"
+                  className="mt-2 inline-flex items-center gap-1 rounded-full border border-rose-300/60 bg-white/75 px-3 py-1 text-[11px] font-semibold text-rose-600 shadow-xs backdrop-blur-xs"
+                >
+                  <span>{t.scratchBadge}</span>
+                </div>
+              )}
           </div>
 
-          {bg.additionalMessage && !compact && (
-            <p className="mt-1 text-sm italic opacity-80">
-              {bg.additionalMessage}
-            </p>
+          {/* Dedicated Secret Scratch Box (only when secret mode is active) */}
+          {bg.additionalMessage && !compact && anim.scratchToReveal && anim.scratchTarget === "secret" && (
+            <div className="relative mx-auto mt-1 w-full max-w-sm rounded-2xl border border-dashed border-current/25 bg-white/30 px-4 py-4 backdrop-blur-xs">
+              <p
+                style={{ opacity: isScratchSecret && !foilReady ? 0 : 1 }}
+                className="min-h-[44px] flex items-center justify-center text-sm font-semibold sm:text-base"
+              >
+                {bg.additionalMessage}
+              </p>
+
+              {isScratchSecret ? (
+                <ScratchRevealOverlay
+                  accentColor={bg.accentColor}
+                  onFoilReady={() => setFoilReady(true)}
+                />
+              ) : (
+                <span
+                  data-export-ignore="true"
+                  className="mt-1.5 inline-block rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold text-rose-600"
+                >
+                  {t.scratchSecretBadge}
+                </span>
+              )}
+            </div>
           )}
         </div>
 

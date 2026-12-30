@@ -442,6 +442,120 @@ export function CardCreatorStudio({
                     className="mt-1 w-full rounded-2xl border border-purple-100 bg-white/90 px-3.5 py-2.5 text-sm text-[#241b2c] placeholder:text-[#a295b0] focus:border-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-200"
                   />
                 </label>
+
+                {/* Scratch-to-Reveal Toggle right in Tab 1 */}
+                <div className="rounded-2xl border border-purple-100/90 bg-white/75 p-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3f304d]">
+                      <Sparkles className="h-3.5 w-3.5 text-rose-500" />
+                      <span>{t.effectScratch}</span>
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(
+                        draft.animation_settings.scratchToReveal
+                      )}
+                      onClick={() =>
+                        setDraft((p) => ({
+                          ...p,
+                          animation_settings: {
+                            ...p.animation_settings,
+                            scratchToReveal:
+                              !p.animation_settings.scratchToReveal,
+                            scratchTarget:
+                              p.animation_settings.scratchTarget ?? "message",
+                          },
+                        }))
+                      }
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                        draft.animation_settings.scratchToReveal
+                          ? "bg-gradient-to-r from-rose-500 to-violet-500"
+                          : "bg-purple-200/80"
+                      }`}
+                    >
+                      <span
+                        className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                          draft.animation_settings.scratchToReveal
+                            ? "translate-x-5"
+                            : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {draft.animation_settings.scratchToReveal && (
+                    <div className="mt-3 space-y-2.5">
+                      <div
+                        role="radiogroup"
+                        aria-label={t.effectScratch}
+                        className="grid grid-cols-2 gap-1.5 rounded-xl bg-purple-50/80 p-1"
+                      >
+                        {(
+                          [
+                            { id: "message", label: t.scratchTargetMessage },
+                            { id: "secret", label: t.scratchTargetSecret },
+                          ] as const
+                        ).map((opt) => {
+                          const selected =
+                            (draft.animation_settings.scratchTarget ??
+                              "message") === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              onClick={() =>
+                                setDraft((p) => ({
+                                  ...p,
+                                  additional_message:
+                                    opt.id === "message"
+                                      ? ""
+                                      : p.additional_message,
+                                  animation_settings: {
+                                    ...p.animation_settings,
+                                    scratchTarget: opt.id,
+                                  },
+                                }))
+                              }
+                              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
+                                selected
+                                  ? "bg-white text-rose-600 shadow-xs"
+                                  : "text-[#5f526d] hover:text-[#241b2c]"
+                              }`}
+                            >
+                              <span
+                                className={`h-2 w-2 rounded-full ${
+                                  selected
+                                    ? "bg-rose-500"
+                                    : "border border-purple-300"
+                                }`}
+                              />
+                              <span>{opt.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {draft.animation_settings.scratchTarget === "secret" && (
+                        <input
+                          type="text"
+                          maxLength={200}
+                          value={draft.additional_message}
+                          onChange={(e) =>
+                            setDraft((p) => ({
+                              ...p,
+                              additional_message: e.target.value,
+                            }))
+                          }
+                          placeholder={t.scratchSecretPlaceholder}
+                          className="w-full rounded-xl border border-rose-200/80 bg-white px-3.5 py-2 text-xs text-[#241b2c] placeholder:text-[#a295b0] focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-200"
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -715,7 +829,6 @@ export function CardCreatorStudio({
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(
                       [
-                        { key: "scratchToReveal", label: t.effectScratch },
                         { key: "floatingElements", label: t.effectFloat },
                         { key: "sparkleEffects", label: t.effectSparkle },
                         { key: "fallingPetals", label: t.effectPetals },

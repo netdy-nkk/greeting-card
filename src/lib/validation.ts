@@ -29,6 +29,7 @@ const animationSettingsSchema = z.object({
   typewriterText: z.boolean().default(false),
   parallaxBackground: z.boolean().default(false),
   scratchToReveal: z.boolean().optional().default(false),
+  scratchTarget: z.enum(["message", "secret"]).optional().default("message"),
   openingEffect: z
     .enum([
       "envelope-classic",

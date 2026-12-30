@@ -312,9 +312,14 @@ export function EnvelopeOpeningExperience({
                   <p className="mt-2.5 line-clamp-2 font-serif text-base font-bold leading-snug">
                     {card.title}
                   </p>
-                  <p className="mt-1.5 line-clamp-2 text-[11px] opacity-75">
-                    {card.message}
-                  </p>
+                  {!(
+                    card.animation_settings.scratchToReveal &&
+                    card.animation_settings.scratchTarget !== "secret"
+                  ) && (
+                    <p className="mt-1.5 line-clamp-2 text-[11px] opacity-75">
+                      {card.message}
+                    </p>
+                  )}
                 </motion.div>
 
                 {/* LAYER 3 (z-30): 100% OPAQUE Folded Front Pocket (hides card until it slides out!) */}

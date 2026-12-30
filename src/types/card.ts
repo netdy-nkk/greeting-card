@@ -57,6 +57,7 @@ export interface CardAnimationSettings {
   typewriterText: boolean;
   parallaxBackground: boolean;
   scratchToReveal?: boolean;
+  scratchTarget?: "message" | "secret";
   openingEffect: OpeningEffect;
 }
 
