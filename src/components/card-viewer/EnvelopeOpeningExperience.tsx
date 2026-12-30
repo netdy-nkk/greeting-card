@@ -3,14 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
 import {
   Check,
   Download,
   Heart,
   Loader2,
   MailOpen,
-  PartyPopper,
   RotateCcw,
   Share2,
   Sparkles,
@@ -40,6 +38,9 @@ export function EnvelopeOpeningExperience({
   const [isExporting, setIsExporting] = useState(false);
   const [sharedCopied, setSharedCopied] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
+  const [floatingHearts, setFloatingHearts] = useState<
+    { id: number; left: number; size: number; delay: number }[]
+  >([]);
 
   const cardExportRef = useRef<HTMLDivElement | null>(null);
   const musicPlayerRef = useRef<AmbientMusicPlayer | null>(null);
@@ -71,13 +72,20 @@ export function EnvelopeOpeningExperience({
     }
   }, [musicOn, hasMusic, card.music_url]);
 
-  const fireCelebrationConfetti = () => {
-    void confetti({
-      particleCount: 80,
-      spread: 75,
-      origin: { y: 0.6 },
-      colors: [bg.accentColor, "#ec6b91", "#8b6ff0", "#f7cb72"],
-    });
+  const spawnFloatingHearts = () => {
+    const batchId = Date.now();
+    const newHearts = Array.from({ length: 7 }).map((_, i) => ({
+      id: batchId + i,
+      left: 14 + Math.random() * 72,
+      size: 16 + Math.round(Math.random() * 14),
+      delay: i * 0.08,
+    }));
+    setFloatingHearts((prev) => [...prev.slice(-14), ...newHearts]);
+    setTimeout(() => {
+      setFloatingHearts((prev) =>
+        prev.filter((h) => !newHearts.some((n) => n.id === h.id))
+      );
+    }, 2200);
   };
 
   const trackEvent = (eventType: "view" | "download" | "share") => {
@@ -112,9 +120,7 @@ export function EnvelopeOpeningExperience({
     // Step 3: Transition smoothly to the full interactive greeting card
     const t2 = setTimeout(() => {
       setStage("revealed");
-      if (card.animation_settings.confetti) {
-        fireCelebrationConfetti();
-      }
+      spawnFloatingHearts();
     }, 1350);
 
     timersRef.current.push(t1, t2);
@@ -518,7 +524,7 @@ export function EnvelopeOpeningExperience({
             transition={{ type: "spring", stiffness: 200, damping: 22 }}
             className="relative z-10 flex w-full max-w-md flex-col items-center"
           >
-            <div className="w-full">
+            <div className="relative w-full">
               <GreetingCardCanvas
                 ref={cardExportRef}
                 card={card}
@@ -526,6 +532,35 @@ export function EnvelopeOpeningExperience({
                 animateReveal
                 className="min-h-[500px] w-full sm:min-h-[540px]"
               />
+
+              {/* Dreamy floating hearts overlay when revealed or tapped */}
+              <div
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"
+                aria-hidden="true"
+              >
+                <AnimatePresence>
+                  {floatingHearts.map((h) => (
+                    <motion.span
+                      key={h.id}
+                      initial={{ opacity: 0, y: 40, scale: 0.6 }}
+                      animate={{ opacity: [0, 0.95, 0], y: -260, scale: 1.1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{
+                        duration: 1.8,
+                        delay: h.delay,
+                        ease: "easeOut",
+                      }}
+                      style={{ left: `${h.left}%`, bottom: "16%" }}
+                      className="absolute"
+                    >
+                      <Heart
+                        style={{ width: h.size, height: h.size }}
+                        className="fill-rose-400 text-rose-400 drop-shadow-sm"
+                      />
+                    </motion.span>
+                  ))}
+                </AnimatePresence>
+              </div>
             </div>
 
             <motion.div
@@ -571,11 +606,11 @@ export function EnvelopeOpeningExperience({
 
                 <button
                   type="button"
-                  onClick={fireCelebrationConfetti}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-600"
+                  onClick={spawnFloatingHearts}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
                 >
-                  <PartyPopper className="h-3.5 w-3.5" />
-                  <span>{t.celebrate}</span>
+                  <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" />
+                  <span>{t.sendHeart}</span>
                 </button>
               </div>
 

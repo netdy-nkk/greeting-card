@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { HexColorPicker } from "react-colorful";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
 import {
   Check,
   Copy,
@@ -21,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import type {
+  BackgroundPattern,
   CardDecorationItem,
   CardDraft,
   CardLayoutStyle,
@@ -215,13 +215,6 @@ export function CardCreatorStudio({
       setCreatedResult({
         slug: data.card.slug,
         shareUrl: `${origin}/card/${data.card.slug}`,
-      });
-
-      void confetti({
-        particleCount: 65,
-        spread: 65,
-        origin: { y: 0.65 },
-        colors: ["#ec6b91", "#8b6ff0", "#f7cb72"],
       });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Error saving card");
@@ -725,9 +718,9 @@ export function CardCreatorStudio({
                         { key: "floatingElements", label: t.effectFloat },
                         { key: "sparkleEffects", label: t.effectSparkle },
                         { key: "fallingPetals", label: t.effectPetals },
-                        { key: "confetti", label: t.effectConfetti },
                         { key: "glowingEffects", label: t.effectGlow },
                         { key: "typewriterText", label: t.effectTypewriter },
+                        { key: "parallaxBackground", label: t.effectTilt },
                       ] as const
                     ).map((eff) => {
                       const on = draft.animation_settings[eff.key];
@@ -754,6 +747,45 @@ export function CardCreatorStudio({
                         </button>
                       );
                     })}
+                  </div>
+                </div>
+
+                {/* Paper Pattern */}
+                <div>
+                  <span className="text-xs font-bold text-[#685c75]">
+                    {t.patternSection}
+                  </span>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: "none", label: t.patternNone },
+                        { id: "dots", label: t.patternDots },
+                        { id: "stars", label: t.patternStars },
+                        { id: "grid", label: t.patternGrid },
+                        { id: "botanical", label: t.patternBotanical },
+                      ] as { id: BackgroundPattern; label: string }[]
+                    ).map((pat) => (
+                      <button
+                        key={pat.id}
+                        type="button"
+                        onClick={() =>
+                          setDraft((p) => ({
+                            ...p,
+                            background_config: {
+                              ...p.background_config,
+                              pattern: pat.id,
+                            },
+                          }))
+                        }
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                          draft.background_config.pattern === pat.id
+                            ? "bg-violet-500 text-white shadow-xs"
+                            : "border border-purple-100 bg-white/85 text-[#554763]"
+                        }`}
+                      >
+                        {pat.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
