@@ -61,19 +61,89 @@ export function hasGoogleSheetsCredentials(): boolean {
   );
 }
 
+function stripQuotes(val: string): string {
+  const trimmed = val.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+function normalizePrivateKey(rawKey: string): string {
+  return stripQuotes(rawKey)
+    .replace(/\\\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\r\n/g, "\n")
+    .trim();
+}
+
+function normalizeSpreadsheetId(rawId: string): string {
+  const cleaned = stripQuotes(rawId);
+  const urlMatch = cleaned.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return urlMatch ? urlMatch[1] : cleaned;
+}
+
+export function classifySheetsError(error: unknown): {
+  code: string;
+  hint: string;
+} {
+  const msg =
+    error instanceof Error ? error.message : String(error ?? "Unknown error");
+  const lower = msg.toLowerCase();
+
+  if (
+    lower.includes("pem") ||
+    lower.includes("ossl") ||
+    lower.includes("private key") ||
+    lower.includes("decoder routines") ||
+    lower.includes("invalid_grant")
+  ) {
+    return {
+      code: "INVALID_PRIVATE_KEY",
+      hint: "Check GOOGLE_PRIVATE_KEY and GOOGLE_SERVICE_ACCOUNT_EMAIL in Vercel Environment Variables.",
+    };
+  }
+  if (lower.includes("has not been used in project") || lower.includes("disabled")) {
+    return {
+      code: "SHEETS_API_DISABLED",
+      hint: "Enable Google Sheets API in Google Cloud Console for this project.",
+    };
+  }
+  if (lower.includes("permission") || lower.includes("403") || lower.includes("caller does not have")) {
+    return {
+      code: "PERMISSION_DENIED",
+      hint: "Share your Google Sheet with GOOGLE_SERVICE_ACCOUNT_EMAIL as Editor.",
+    };
+  }
+  if (lower.includes("unable to parse range") || lower.includes("not found") || lower.includes("404")) {
+    return {
+      code: "SHEET_OR_TAB_NOT_FOUND",
+      hint: "Check GOOGLE_SHEET_ID and ensure the spreadsheet has a tab named 'Cards' (and 'Analytics').",
+    };
+  }
+  return {
+    code: "SHEETS_REQUEST_FAILED",
+    hint: "Check Vercel Logs for the exact Google Sheets API error.",
+  };
+}
+
 let cachedSheetsClient: sheets_v4.Sheets | null = null;
 
 function getSheetsClient(): sheets_v4.Sheets {
   if (cachedSheetsClient) return cachedSheetsClient;
 
-  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  const rawEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const rawKey = process.env.GOOGLE_PRIVATE_KEY;
 
-  if (!email || !rawKey) {
+  if (!rawEmail || !rawKey) {
     throw new Error("Google Sheets service account credentials are not configured.");
   }
 
-  const privateKey = rawKey.replace(/\\n/g, "\n");
+  const email = stripQuotes(rawEmail);
+  const privateKey = normalizePrivateKey(rawKey);
 
   const auth = new google.auth.JWT({
     email,
@@ -90,7 +160,7 @@ function getSpreadsheetId(): string {
   if (!sheetId) {
     throw new Error("GOOGLE_SHEET_ID environment variable is missing.");
   }
-  return sheetId;
+  return normalizeSpreadsheetId(sheetId);
 }
 
 function safeJsonParse<T>(raw: string | undefined, fallback: T): T {

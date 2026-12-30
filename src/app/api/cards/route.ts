@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDatabase, recordCardEvent } from "@/lib/database";
+import { classifySheetsError } from "@/lib/google-sheets";
 import { generateId, generateUniqueSlug } from "@/lib/slug";
 import {
   checkRateLimit,
@@ -19,8 +20,9 @@ export async function GET() {
     });
   } catch (error) {
     console.error("[API GET /api/cards] Error:", error);
+    const diag = classifySheetsError(error);
     return NextResponse.json(
-      { error: "Unable to load cards right now." },
+      { error: "Unable to load cards right now.", code: diag.code, hint: diag.hint },
       { status: 500 }
     );
   }
@@ -130,10 +132,13 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("[API POST /api/cards] Error:", error);
+    const diag = classifySheetsError(error);
     return NextResponse.json(
       {
         error:
           "We could not save your greeting card right now. Please try again shortly.",
+        code: diag.code,
+        hint: diag.hint,
       },
       { status: 500 }
     );
