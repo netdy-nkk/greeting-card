@@ -184,15 +184,15 @@ export const GreetingCardCanvas = forwardRef<
         )}
 
         {/* Title & Message */}
-        <div className="my-auto flex w-full flex-col gap-3">
+        <div className="my-auto flex w-full min-w-0 flex-col gap-3">
           <motion.h2
             initial={
               animateReveal && anim.fadeInText ? { opacity: 0, y: 14 } : false
             }
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.1 }}
-            className={`font-bold leading-tight tracking-tight ${
-              compact ? "text-xl sm:text-2xl" : "text-3xl sm:text-4xl"
+            className={`break-words font-bold leading-tight tracking-tight ${
+              compact ? "text-xl sm:text-2xl" : "text-2xl sm:text-4xl"
             }`}
           >
             {card.title}
@@ -214,10 +214,10 @@ export const GreetingCardCanvas = forwardRef<
               }
               animate={{ opacity: isScratchMain && !foilReady ? 0 : 1, y: 0 }}
               transition={{ duration: isScratchMain ? 0 : 0.65, delay: isScratchMain ? 0 : 0.22 }}
-              className={`whitespace-pre-line leading-relaxed opacity-92 ${
+              className={`break-words whitespace-pre-line leading-relaxed opacity-92 ${
                 compact
                   ? "line-clamp-3 text-xs sm:text-sm"
-                  : "min-h-[84px] text-base sm:text-lg"
+                  : "min-h-[84px] text-sm sm:text-lg"
               }`}
             >
               <TypewriterText

@@ -294,8 +294,8 @@ export function CardCreatorStudio({
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-10">
-      <div className="mb-6 flex items-center justify-between gap-3">
+    <main className="mx-auto w-full max-w-5xl overflow-x-clip px-3.5 py-5 sm:px-6 sm:py-10">
+      <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-serif text-2xl font-bold text-[#241b2c] sm:text-3xl">
           {t.studioTitle}
         </h1>
@@ -304,7 +304,7 @@ export function CardCreatorStudio({
           type="button"
           disabled={isSaving}
           onClick={handleSaveCard}
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-violet-500 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-rose-300/50 transition hover:scale-[1.02] disabled:opacity-60 sm:text-sm"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-rose-300/50 transition hover:scale-[1.02] disabled:opacity-60 sm:w-auto"
         >
           {isSaving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -327,9 +327,9 @@ export function CardCreatorStudio({
         </div>
       )}
 
-      <div className="grid items-start gap-7 lg:grid-cols-12">
+      <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-7">
         {/* LEFT: SIMPLE 3-TAB EDITOR */}
-        <section className="glass-panel rounded-[28px] p-4 sm:p-5 lg:col-span-6">
+        <section className="glass-panel min-w-0 w-full rounded-[24px] p-3.5 sm:rounded-[28px] sm:p-5 lg:col-span-6">
           <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-purple-50/80 p-1.5">
             {(
               [
@@ -361,7 +361,7 @@ export function CardCreatorStudio({
             {/* TAB 1: WRITE */}
             {activeTab === "write" && (
               <div className="space-y-3.5">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block">
                     <span className="text-xs font-semibold text-[#544663]">
                       {t.toLabel} *
@@ -489,7 +489,7 @@ export function CardCreatorStudio({
                       <div
                         role="radiogroup"
                         aria-label={t.effectScratch}
-                        className="grid grid-cols-2 gap-1.5 rounded-xl bg-purple-50/80 p-1"
+                        className="grid grid-cols-1 gap-1.5 rounded-xl bg-purple-50/80 p-1 sm:grid-cols-2"
                       >
                         {(
                           [
@@ -602,7 +602,7 @@ export function CardCreatorStudio({
                       {t.customColorSection}
                     </button>
                   </div>
-                  <div className="mt-2 grid grid-cols-8 gap-2">
+                  <div className="mt-2 grid grid-cols-4 gap-2.5 sm:grid-cols-8 sm:gap-2">
                     {GRADIENT_PRESETS.map((preset) => (
                       <button
                         key={preset.id}
@@ -629,7 +629,7 @@ export function CardCreatorStudio({
 
                   {showCustomColor && (
                     <div className="mt-3 rounded-2xl border border-purple-100 bg-white/85 p-3">
-                      <div className="mb-2 flex gap-1">
+                      <div className="mb-2 flex flex-wrap gap-1">
                         {(
                           [
                             { id: "solid", label: t.colorBg },
@@ -782,7 +782,7 @@ export function CardCreatorStudio({
                       </button>
                     )}
                   </div>
-                  <div className="mt-2 grid grid-cols-4 gap-2">
+                  <div className="mt-2 grid grid-cols-4 gap-1.5 sm:gap-2">
                     {DECORATION_PALETTE.map((item) => (
                       <button
                         key={item.type}
@@ -790,14 +790,14 @@ export function CardCreatorStudio({
                         onClick={() =>
                           addDecoration(item.type, stickerLabels[item.type])
                         }
-                        className="flex flex-col items-center gap-1 rounded-2xl border border-purple-100 bg-white/85 py-2.5 transition hover:border-rose-300 hover:bg-white"
+                        className="flex min-w-0 flex-col items-center gap-1 rounded-2xl border border-purple-100 bg-white/85 px-1 py-2.5 transition hover:border-rose-300 hover:bg-white"
                       >
                         <DecorationSvg
                           type={item.type}
                           accentColor={draft.background_config.accentColor}
-                          size={26}
+                          size={24}
                         />
-                        <span className="text-[11px] font-semibold text-[#3c3047]">
+                        <span className="max-w-full truncate text-[11px] font-semibold text-[#3c3047]">
                           {stickerLabels[item.type]}
                         </span>
                       </button>
@@ -908,7 +908,7 @@ export function CardCreatorStudio({
                   <span className="text-xs font-bold text-[#685c75]">
                     {t.envelopeSection}
                   </span>
-                  <div className="mt-2 grid grid-cols-4 gap-1.5">
+                  <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                     {envelopeLabels.map((env) => (
                       <button
                         key={env.id}
@@ -981,12 +981,12 @@ export function CardCreatorStudio({
         </section>
 
         {/* RIGHT: LIVE PREVIEW */}
-        <aside className="lg:sticky lg:top-24 lg:col-span-6">
-          <div className="glass-card rounded-[30px] p-4">
+        <aside className="min-w-0 w-full lg:sticky lg:top-24 lg:col-span-6">
+          <div className="glass-card rounded-[24px] p-3 sm:rounded-[30px] sm:p-4">
             <GreetingCardCanvas
               card={previewCard}
               interactive
-              className="min-h-[470px] sm:min-h-[510px]"
+              className="min-h-[400px] w-full sm:min-h-[500px]"
             />
           </div>
         </aside>
